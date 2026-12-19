@@ -60,25 +60,6 @@ I do scientific computing for plasma physics, mostly in Julia, on CPUs, GPUs and
 <img src="https://img.shields.io/badge/Mathematica-DD1100?style=for-the-badge&logo=wolframmathematica&logoColor=white" alt="Mathematica"/>
 <img src="https://img.shields.io/badge/KDE_Plasma-1D99F3?style=for-the-badge&logo=kde&logoColor=white" alt="KDE Plasma"/>
 </p>
-
-### 📊 GitHub
-
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=junyixu&show_icons=true&hide_rank=true&hide_border=true&bg_color=00000000&title_color=bd93f9&icon_color=8be9fd&text_color=c9d1d9"/>
-  <img height="165" alt="GitHub stats" src="https://github-readme-stats.vercel.app/api?username=junyixu&show_icons=true&hide_rank=true&hide_border=true&bg_color=00000000&title_color=7b2cbf&icon_color=0a9396&text_color=24292f"/>
-</picture>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=junyixu&layout=compact&langs_count=8&exclude_repo=nvim-config,yazi-config-public,zsh-config-public,kitty-config&hide_border=true&bg_color=00000000&title_color=bd93f9&text_color=c9d1d9"/>
-  <img height="165" alt="Most used languages" src="https://github-readme-stats.vercel.app/api/top-langs/?username=junyixu&layout=compact&langs_count=8&exclude_repo=nvim-config,yazi-config-public,zsh-config-public,kitty-config&hide_border=true&bg_color=00000000&title_color=7b2cbf&text_color=24292f"/>
-</picture>
-</p>
-
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junyixu/junyixu/output/snake-dark.svg"/>
-  <img alt="Contribution graph eaten by a snake" src="https://raw.githubusercontent.com/junyixu/junyixu/output/snake.svg"/>
-</picture>
 </p>
 
 <img src="assets/footer.svg" width="100%" alt=""/>
