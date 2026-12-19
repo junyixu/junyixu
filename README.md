@@ -11,11 +11,6 @@
 
 ### 👋 Hi, I'm Junyi
 
-I do scientific computing for plasma physics, mostly in Julia, on CPUs, GPUs and TPUs.
-
-- 🔭 Running [Trixi.jl](https://github.com/trixi-framework/Trixi.jl) on Google TPUs through [Reactant.jl](https://github.com/EnzymeAD/Reactant.jl) / XLA, with fused Pallas (TPU) and CUDA.jl (GPU) kernels.
-- ⚛️ Writing particle codes: CPU/GPU solvers for the Landau and Lenard–Bernstein collision operators, and a relativistic charged-particle tracer for tokamak fields.
-- 🌱 Google Summer of Code 2024 with Trixi.jl: forward- and reverse-mode AD through its solvers with Enzyme.jl.
 - 🐧 Daily driver: Arch Linux, KDE Plasma 6 on Wayland, Neovim, kitty. I write the tools I miss, like [linux_recall](https://github.com/junyixu/linux_recall) and [fcitx.nvim](https://github.com/junyixu/fcitx.nvim).
 - 📝 Notes on physics and computing: [blog.jyxu.tech](https://blog.jyxu.tech)
 
