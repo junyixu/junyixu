@@ -11,7 +11,7 @@
 
 ### 👋 Hi, I'm Junyi
 
-- 🐧 Daily driver: Arch Linux, KDE Plasma 6 on Wayland, Neovim, kitty. I write the tools I miss, like [linux_recall](https://github.com/junyixu/linux_recall) and [fcitx.nvim](https://github.com/junyixu/fcitx.nvim).
+- 🐧 Daily driver: Arch Linux, KDE Plasma 6 on Wayland, [Neovim](https://github.com/junyixu/nvim-config), [kitty](https://github.com/junyixu/kitty-config). I write the tools I miss, like [linux_recall](https://github.com/junyixu/linux_recall) and [fcitx.nvim](https://github.com/junyixu/fcitx.nvim).
 
 ### 📌 Projects
 
