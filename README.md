@@ -19,7 +19,6 @@
 #### [linux_recall](https://github.com/junyixu/linux_recall)
 
 > **Windows Recall-style screen memory for KDE Plasma 6 on Wayland.**
-> Every minute, or on a hotkey, it screenshots the active window and records what was on it: the browser URL, the PDF page in Zotero, the Anki card under review, the file and line in Neovim, the last shell command. The text is OCR'd and searchable with fzf, and one key takes you back to the source.
 
 <p>
 <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"/>
