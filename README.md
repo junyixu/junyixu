@@ -32,7 +32,7 @@
 
 | Project | What it does | Stack |
 |---|---|---|
-| [TrixiReactant.jl](https://github.com/junyixu/TrixiReactant.jl) | Running [Trixi.jl](https://github.com/trixi-framework/Trixi.jl) on Google TPUs, from one chip to 16, through [Reactant.jl](https://github.com/EnzymeAD/Reactant.jl) / XLA, with fused Pallas and CUDA.jl kernels; one [fix](https://github.com/EnzymeAD/Reactant.jl/pull/3540) merged upstream | Julia · XLA · Pallas |
+| [TrixiReactant.jl](https://github.com/junyixu/TrixiReactant.jl) | Running [Trixi.jl](https://github.com/trixi-framework/Trixi.jl) on Google TPUs, from one chip to 16, through [Reactant.jl](https://github.com/EnzymeAD/Reactant.jl) / XLA, with fused Pallas and CUDA.jl kernels | Julia · XLA · Pallas |
 | [CollisionOperators.jl](https://github.com/JuliaPlasma/CollisionOperators.jl) | Landau and Lenard–Bernstein particle collision solvers on CPU/GPU, with implicit solvers | Julia · CUDA.jl |
 | [ParticleTracer.jl](https://github.com/junyixu/ParticleTracer.jl) | Relativistic volume-preserving charged-particle tracer; it computed the [orbits in the banner](tools/orbits.jl) | Julia · HDF5 |
 | [MHS](https://github.com/junyixu/MHS) | Julia / FEEC reproduction of the MRX 3D MHD equilibrium solver | Julia · Mantis.jl |
