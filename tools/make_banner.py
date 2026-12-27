@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw assets/banner.svg and assets/footer.svg for the profile README.
+"""Draw assets/banner.svg for the profile README.
 
 The banner shows nested tokamak flux surfaces and three charged particles,
 each drawn with its gyration: a fast ion on a banana orbit, a passing ion and
@@ -9,9 +9,9 @@ same whatever fonts the viewer has installed.
 Needs usvg and resvg (Arch: pacman -S resvg) and the fonts Inter Display and
 Fira Code.
 
-    python3 tools/make_banner.py                 # write assets/banner.svg and assets/footer.svg
+    python3 tools/make_banner.py                 # write assets/banner.svg
     python3 tools/make_banner.py --frame 3.5 -o /tmp/x
-        # static banner and footer as they look 3.5 s in, for previews with resvg
+        # static banner as it looks 3.5 s in, for previews with resvg
 """
 
 import argparse
@@ -47,13 +47,6 @@ HEADER_WAVES = [
     (310, 7, 400, 1.3, 0.45, 15, -1),
     (322, 5, 300, 2.1, 0.75, 11, 1),
 ]
-FOOTER_H = 120
-FOOTER_WAVES = [
-    (44, 9, 600, 0.4, 0.30, 24, -1),
-    (58, 7, 400, 2.0, 0.45, 16, 1),
-    (72, 5, 300, 0.9, 0.75, 12, -1),
-]
-
 
 # --------------------------------------------------------------------------- helpers
 
@@ -369,26 +362,14 @@ def banner(frame=None):
 """
 
 
-def footer(frame=None):
-    waves = [wave_layer(spec, FOOTER_H + 2, frame) for spec in FOOTER_WAVES]
-    return f"""<svg {SVG_OPEN} width="{W}" height="{FOOTER_H}" viewBox="0 0 {W} {FOOTER_H}">
-<title id="title">Waves</title>
-<desc id="desc">Animated pink, purple and cyan waves.</desc>
-<defs>{WAVE_GRADIENT}</defs>
-{"".join(waves)}
-</svg>
-"""
-
-
 def main():
-    ap = argparse.ArgumentParser(description="Draw the README banner and footer.")
-    ap.add_argument("--frame", type=float, help="write static frames at this time (s) instead")
+    ap = argparse.ArgumentParser(description="Draw the README banner.")
+    ap.add_argument("--frame", type=float, help="write a static frame at this time (s) instead")
     ap.add_argument("-o", "--out", type=Path, default=ASSETS, help="output directory")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     suffix = "" if args.frame is None else f"-{fmt(args.frame)}"
     (args.out / f"banner{suffix}.svg").write_text(banner(args.frame), encoding="utf-8")
-    (args.out / f"footer{suffix}.svg").write_text(footer(args.frame), encoding="utf-8")
 
 
 if __name__ == "__main__":
