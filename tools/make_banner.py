@@ -38,7 +38,6 @@ PHRASES = [
     "Julia · CUDA.jl · Reactant.jl / XLA",
     "Plasma simulation on GPUs and TPUs",
     "linux_recall: screen memory for KDE Plasma",
-    "Arch Linux · KDE Plasma 6 · Neovim · kitty",
 ]
 TYPE, DELETE, HOLD, GAP = 0.065, 0.028, 2.2, 0.5  # s per typed / deleted char, pauses
 
