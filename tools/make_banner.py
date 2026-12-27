@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Draw assets/banner.svg for the profile README.
 
-The banner shows nested tokamak flux surfaces and three charged particles,
-each drawn with its gyration: a fast ion on a banana orbit, a passing ion and
-an electron. Text is converted to outlines with usvg, so the banner looks the
-same whatever fonts the viewer has installed.
+The banner shows nested tokamak flux surfaces and three charged particles: a
+fast deuteron on a banana orbit, a passing deuteron and a relativistic
+electron. The orbits are full orbits, gyration included, integrated with
+ParticleTracer.jl by tools/orbits.jl and stored in tools/orbits.json; the flux
+surfaces are those of the same Solov'ev equilibrium. Text is converted to
+outlines with usvg, so the banner looks the same whatever fonts the viewer has
+installed.
 
 Needs usvg and resvg (Arch: pacman -S resvg) and the fonts Inter Display and
 Fira Code.
@@ -15,6 +18,7 @@ Fira Code.
 """
 
 import argparse
+import json
 import math
 import random
 import re
@@ -23,6 +27,7 @@ import tempfile
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
+ORBITS = json.loads(Path(__file__).with_name("orbits.json").read_text(encoding="utf-8"))
 
 W, H = 1200, 340
 PINK, PURPLE, CYAN, GOLD, GREEN = "#ff79c6", "#bd93f9", "#8be9fd", "#ffd166", "#50fa7b"
@@ -37,9 +42,14 @@ PHRASES = [
 ]
 TYPE, DELETE, HOLD, GAP = 0.065, 0.028, 2.2, 0.5  # s per typed / deleted char, pauses
 
-# Tokamak cross-section: Miller-like D shape with a Shafranov shift.
-CX, CY = 962, 158
-AMAX, KAPPA, DELTA, SHIFT = 76, 1.45, 0.32, 9
+# Tokamak cross-section: the Solov'ev equilibrium of orbits.jl, centred at (CX, CY)
+# and scaled to a minor radius of AMAX px. Its flux surfaces are labelled by s (m^2):
+# R = sqrt(RAX^2 + s cos t), Z = KAPPA s sin t / (2 R).
+CX, CY, AMAX = 962, 158, 76
+RAX, KAPPA, SMAX = (ORBITS["field"][k] for k in ("Rax", "kappa", "smax"))
+RIN, ROUT = math.sqrt(RAX**2 - SMAX), math.sqrt(RAX**2 + SMAX)
+RGEO, SCALE = (RIN + ROUT) / 2, 2 * AMAX / (ROUT - RIN)  # m, px / m
+AXIS_X = CX + (RAX - RGEO) * SCALE
 
 # Bottom waves: base y, amplitude, wavelength (divides W), phase, opacity, period (s), direction.
 HEADER_WAVES = [
@@ -186,36 +196,32 @@ def typing_line(x_prompt, y, frame):
     return defs, body
 
 
-def flux_point(a, theta):
-    r = a / AMAX
-    x = CX + SHIFT * (1 - r * r) + a * math.cos(theta + DELTA * r * math.sin(theta))
-    y = CY - KAPPA * a * math.sin(theta)
-    return x, y
+def to_px(R, Z):
+    return CX + (R - RGEO) * SCALE, CY - Z * SCALE
 
 
-def closed_curve(a, n=200):
-    return [flux_point(a, 2 * math.pi * k / n) for k in range(n + 1)]
-
-
-def orbit_points(gc, n_gyro, rho, per_gyro, sense):
-    """Guiding centre gc(s), s in [0, 2 pi), plus n_gyro gyrations of radius rho."""
-    n = n_gyro * per_gyro
+def flux_surface(s, n=200):
     pts = []
     for k in range(n + 1):
-        s = 2 * math.pi * k / n
-        gx, gy = gc(s)
-        phi = sense * n_gyro * s
-        pts.append((gx + rho * math.cos(phi), gy + rho * math.sin(phi)))
+        t = 2 * math.pi * k / n
+        R = math.sqrt(RAX**2 + s * math.cos(t))
+        pts.append(to_px(R, KAPPA * s * math.sin(t) / (2 * R)))
     return pts
 
 
-# id, guiding centre, gyrations per transit, gyroradius, samples per gyration,
-# colour, period (s), tail length (px), sense of gyration (ions +1, electrons -1)
-PARTICLES = [
-    ("ion", lambda s: flux_point(50 + 9 * math.cos(s), 1.9 * math.sin(s)), 34, 4.5, 14, GOLD, 13, 130, 1),
-    ("pas", lambda s: flux_point(66 + 4 * math.cos(s), s), 60, 3.0, 12, CYAN, 19, 110, 1),
-    ("ele", lambda s: flux_point(24, -s), 90, 1.2, 6, PINK, 8, 70, -1),
-]
+def offset_curve(pts, d):
+    """Closed curve `d` px outside the closed curve `pts` (pts[0] == pts[-1])."""
+    ring, out = pts[:-1], []
+    for i, (x, y) in enumerate(ring):
+        (x0, y0), (x1, y1) = ring[i - 1], ring[(i + 1) % len(ring)]
+        tx, ty = x1 - x0, y1 - y0
+        h = math.hypot(tx, ty)
+        out.append((x - d * ty / h, y + d * tx / h))
+    return out + out[:1]
+
+
+# id in orbits.json, colour, period of the animation (s), tail length (px)
+PARTICLES = [("ion", GOLD, 26, 210), ("pas", CYAN, 22, 130), ("ele", PINK, 18, 90)]
 
 
 def particle(pid, pts, color, period, tail_px, frame):
@@ -223,7 +229,7 @@ def particle(pid, pts, color, period, tail_px, frame):
     total = length(pts)
     trail = (
         f'<use xlink:href="#{pid}" fill="none" stroke="{color}" '
-        f'stroke-opacity="0.14" stroke-width="0.8"/>'
+        f'stroke-opacity="0.26" stroke-width="0.7"/>'
     )
     style = f'fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" filter="url(#glow)"'
     dot = f'r="3.4" fill="#fff" stroke="{color}" stroke-width="1.6" filter="url(#glow)"'
@@ -309,21 +315,23 @@ def banner(frame=None):
     surfaces = []
     radii = (15, 30, 45, 60, AMAX)
     for i, a in enumerate(radii):
+        surface = flux_surface(SMAX * a / AMAX)
         u = i / (len(radii) - 1)
         color = mix(PINK, PURPLE, 2 * u) if u <= 0.5 else mix(PURPLE, CYAN, 2 * u - 1)
         sw, so = (1.8, 0.85) if a == AMAX else (1.2, 0.5)
         surfaces.append(
-            f'<path d="{poly(closed_curve(a))}Z" fill="none" stroke="{color}" '
+            f'<path d="{poly(surface)}Z" fill="none" stroke="{color}" '
             f'stroke-width="{sw}" stroke-opacity="{so}"/>'
         )
     wall = (
-        f'<path d="{poly(closed_curve(AMAX + 11))}Z" fill="none" stroke="#c9c3ff" '
+        f'<path d="{poly(offset_curve(flux_surface(SMAX), 11))}Z" fill="none" stroke="#c9c3ff" '
         f'stroke-opacity="0.22" stroke-width="3"/>'
     )
 
     orbit_defs, orbits = [], []
-    for pid, gc, n_gyro, rho, per, color, period, tail, sense in PARTICLES:
-        dd, body = particle(pid, orbit_points(gc, n_gyro, rho, per, sense), color, period, tail, frame)
+    for pid, color, period, tail in PARTICLES:
+        pts = [to_px(R, Z) for R, Z in ORBITS["orbits"][pid]["RZ"]]
+        dd, body = particle(pid, pts, color, period, tail, frame)
         orbit_defs.append(dd)
         orbits.append(body)
 
@@ -331,12 +339,12 @@ def banner(frame=None):
 
     return f"""<svg {SVG_OPEN} width="{W}" height="{H}" viewBox="0 0 {W} {H}">
 <title id="title">Junyi Xu · Scientific computing for plasma physics</title>
-<desc id="desc">Nested tokamak flux surfaces with a fast ion on a banana orbit, a passing ion and an electron, each drawn with its gyration.</desc>
+<desc id="desc">Nested tokamak flux surfaces with a fast deuteron on a banana orbit, a passing deuteron and a relativistic electron: full orbits integrated with ParticleTracer.jl.</desc>
 <defs>
 <clipPath id="card"><rect width="{W}" height="{H}" rx="22"/></clipPath>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d0b1e"/><stop offset="0.55" stop-color="#151033"/><stop offset="1" stop-color="#0a1a2c"/></linearGradient>
 <radialGradient id="glowText" cx="250" cy="150" r="380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3b2a7a" stop-opacity="0.35"/><stop offset="1" stop-color="#3b2a7a" stop-opacity="0"/></radialGradient>
-<radialGradient id="glowPlasma" cx="{CX + SHIFT}" cy="{CY}" r="175" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{PURPLE}" stop-opacity="0.40"/><stop offset="0.55" stop-color="{PINK}" stop-opacity="0.10"/><stop offset="1" stop-color="{PINK}" stop-opacity="0"/></radialGradient>
+<radialGradient id="glowPlasma" cx="{AXIS_X}" cy="{CY}" r="175" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{PURPLE}" stop-opacity="0.40"/><stop offset="0.55" stop-color="{PINK}" stop-opacity="0.10"/><stop offset="1" stop-color="{PINK}" stop-opacity="0"/></radialGradient>
 <linearGradient id="nameGrad" x1="{fmt(nx)}" y1="0" x2="{fmt(nx + nw)}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{PINK}"/><stop offset="0.5" stop-color="{PURPLE}"/><stop offset="1" stop-color="{CYAN}"/></linearGradient>
 {WAVE_GRADIENT}
 <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -346,11 +354,11 @@ def banner(frame=None):
 <g clip-path="url(#card)">
 <rect width="{W}" height="{H}" fill="url(#bg)"/>
 <rect width="{W}" height="{H}" fill="url(#glowText)"/>
-<circle cx="{CX + SHIFT}" cy="{CY}" r="175" fill="url(#glowPlasma)"/>
+<circle cx="{AXIS_X}" cy="{CY}" r="175" fill="url(#glowPlasma)"/>
 {"".join(stars)}
 {wall}
 {"".join(surfaces)}
-<circle cx="{CX + SHIFT}" cy="{CY}" r="2.6" fill="#fff" opacity="0.85" filter="url(#glow)"/>
+<circle cx="{AXIS_X}" cy="{CY}" r="2.6" fill="#fff" opacity="0.85" filter="url(#glow)"/>
 {"".join(orbits)}
 {"".join(waves)}
 <path d="{name}" fill="url(#nameGrad)"/>
