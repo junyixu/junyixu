@@ -18,7 +18,6 @@ that starts on the midplane with p_R = 0 is periodic if p_R = 0 again when the g
 crosses the midplane on the other leg (up-down symmetry plus time reversal).
 
     git clone https://github.com/junyixu/ParticleTracer.jl
-    rm ParticleTracer.jl/Manifest.toml  # written by Julia 1.10; needed on 1.12
     julia --project=ParticleTracer.jl -e 'using Pkg; Pkg.instantiate()'
     julia --project=ParticleTracer.jl tools/orbits.jl tools/orbits.json
 =#
