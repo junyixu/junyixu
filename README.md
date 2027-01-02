@@ -11,7 +11,7 @@
 
 ### 👋 Hi, I'm Junyi
 
-- Daily driver: [Yoga 9i](https://gist.github.com/junyixu/90742fec681f046ac5beed40f542f45d) (driving 4 displays and a Thunderbolt NVMe enclosure), Neovim ([my nvim-config](https://github.com/junyixu/nvim-config)), Kitty ([my kitty-config](https://github.com/junyixu/kitty-config)). I write the tools I miss, like [linux_recall](https://github.com/junyixu/linux_recall), [fcitx.nvim](https://github.com/junyixu/fcitx.nvim) and [Mathematica2Julia.jl](https://github.com/junyixu/Mathematica2Julia.jl).
+- Daily driver: [Yoga 9i](https://gist.github.com/junyixu/90742fec681f046ac5beed40f542f45d) (driving 4 displays and a Thunderbolt NVMe enclosure), Neovim ([my nvim-config](https://github.com/junyixu/nvim-config)), Kitty ([my kitty-config](https://gist.github.com/junyixu/4a7d699e113ef6d9ab63491f4a8ae677)). I write the tools I miss, like [linux_recall](https://github.com/junyixu/linux_recall), [fcitx.nvim](https://github.com/junyixu/fcitx.nvim) and [Mathematica2Julia.jl](https://github.com/junyixu/Mathematica2Julia.jl).
 - I once wrote [partial](https://github.com/junyixu/partial) to preview single LaTeX formulas; now I write all my notes in Typst where I can ([my Typst workflow in Neovim](https://gist.github.com/junyixu/90742fec681f046ac5beed40f542f45d#2-typst-workflow-in-neovim)).
 
 ### 📌 Projects
